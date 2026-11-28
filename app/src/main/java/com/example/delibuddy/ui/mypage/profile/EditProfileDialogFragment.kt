@@ -48,19 +48,30 @@ class EditProfileDialogFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (viewModel.currentProfile == null) {
-            Toast.makeText(requireContext(), R.string.profile_load_error, Toast.LENGTH_SHORT).show()
-            dismiss()
-            return
-        }
+        if (closeIfProfileMissing()) return
+        setUpContent(savedInstanceState)
+        setUpImageButtons()
+        setUpBirthPicker()
+        setUpBottomButtons()
+        observeProfileState()
+    }
+
+    private fun closeIfProfileMissing(): Boolean {
+        if (viewModel.currentProfile != null) return false
+        Toast.makeText(requireContext(), R.string.profile_load_error, Toast.LENGTH_SHORT).show()
+        dismiss()
+        return true
+    }
+
+    private fun setUpContent(savedInstanceState: Bundle?) {
         renderTitle()
         if (savedInstanceState == null) fillCurrentValues()
         else restoreState(savedInstanceState)
         renderImage()
         renderBirth()
-        setUpImageButtons()
-        setUpBirthPicker()
-        setUpBottomButtons()
+    }
+
+    private fun observeProfileState() {
         viewModel.profileState.observe(viewLifecycleOwner) {
             binding.buttonSave.isEnabled = viewModel.currentProfile != null
         }
