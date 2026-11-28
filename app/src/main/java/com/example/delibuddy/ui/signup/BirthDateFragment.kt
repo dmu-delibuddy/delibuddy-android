@@ -1,6 +1,5 @@
 package com.example.delibuddy.ui.signup
 
-import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,15 +9,13 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.example.delibuddy.R
 import com.example.delibuddy.databinding.FragmentBirthDateBinding
-import java.util.Calendar
-import java.util.Locale
+import com.example.delibuddy.ui.common.BirthDatePickerDialog
 
 class BirthDateFragment : Fragment() {
 
     private var _binding: FragmentBirthDateBinding? = null
     private val binding get() = _binding!!
     private val viewModel: SignUpViewModel by navGraphViewModels(R.id.navigation_signup)
-    private var datePicker: DatePickerDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,7 +34,13 @@ class BirthDateFragment : Fragment() {
     }
 
     private fun setUpListeners() {
-        binding.buttonBirthDate.setOnClickListener { showDatePicker() }
+        childFragmentManager.setFragmentResultListener(REQUEST_BIRTH_DATE, viewLifecycleOwner) { _, result ->
+            viewModel.setBirthDate(result.getString(BirthDatePickerDialog.KEY_DATE))
+            updateBirthDate()
+        }
+        binding.buttonBirthDate.setOnClickListener {
+            BirthDatePickerDialog.show(childFragmentManager, REQUEST_BIRTH_DATE, viewModel.birthDate)
+        }
         binding.buttonSkip.setOnClickListener {
             viewModel.setBirthDate(null)
             navigateToAccountInfo()
@@ -58,48 +61,13 @@ class BirthDateFragment : Fragment() {
         }
     }
 
-    private fun showDatePicker() {
-        if (datePicker?.isShowing == true) return
-        val initial = Calendar.getInstance()
-        val selectedDate = viewModel.birthDate
-        if (selectedDate == null) {
-            initial.add(Calendar.YEAR, -20)
-        } else {
-            val parts = selectedDate.split("-")
-            initial.set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt())
-        }
-        datePicker = DatePickerDialog(
-            requireContext(),
-            R.style.BirthDatePickerDialog,
-            { _, year, month, day ->
-                viewModel.setBirthDate(
-                    String.format(
-                        Locale.ROOT,
-                        "%04d-%02d-%02d",
-                        year,
-                        month + 1,
-                        day
-                    )
-                )
-                updateBirthDate()
-            },
-            initial.get(Calendar.YEAR),
-            initial.get(Calendar.MONTH),
-            initial.get(Calendar.DAY_OF_MONTH),
-        ).apply {
-            datePicker.maxDate = System.currentTimeMillis()
-            show()
-        }
-    }
-
     override fun onDestroyView() {
-        datePicker?.dismiss()
-        datePicker = null
         _binding = null
         super.onDestroyView()
     }
 
     companion object {
         private const val STEP = 3
+        private const val REQUEST_BIRTH_DATE = "birth_date"
     }
 }

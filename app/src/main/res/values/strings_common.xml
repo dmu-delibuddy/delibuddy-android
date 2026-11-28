@@ -18,4 +18,5 @@
     </string-array>
     <string name="common_alert_confirm">확인</string>
     <string name="common_alert_cancel">취소</string>
+    <string name="common_birth_date_title">생년월일</string>
 </resources>
